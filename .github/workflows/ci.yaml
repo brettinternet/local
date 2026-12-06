@@ -2,24 +2,33 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Validate configuration
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          install_args: betterleaks prettier shellcheck task
+      - name: Run static and security checks
         run: |
-          docker compose config --quiet
-          LOCAL_BROKER_TEST_NETWORK=local-broker-validation \
-            LOCAL_BROKER_TEST_ID=local-broker-validation \
-            docker compose --file tests/fixtures/compose.yaml config --quiet
-          bash -n scripts/generate-cert.sh scripts/smoke.sh
-          shellcheck scripts/generate-cert.sh scripts/smoke.sh
+          task validate
+          task security
+          mise exec prettier -- prettier --check .
       - name: Run integration smoke test
         run: ./scripts/smoke.sh

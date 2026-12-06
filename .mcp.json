@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "hum": {
-      "command": "hum",
-      "args": ["mcp"]
+      "command": "mise",
+      "args": ["exec", "--", "hum", "mcp"]
     }
   }
 }

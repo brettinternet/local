@@ -1,27 +1,23 @@
 #:schema https://mise.en.dev/schema/mise.json
 
-[hooks]
-enter = [
-  { shell = "bash", script = "command -v hum >/dev/null && source <(hum completion bash)" },
-  { shell = "zsh", script = "command -v hum >/dev/null && source <(hum completion zsh)" },
-  { shell = "fish", script = "type -q hum; and hum completion fish | source" },
-]
+[tool_alias]
+hum = "github:brettinternet/hum"
 
 [tools]
-cloudflared = "latest"
-colima = "latest"
-docker-cli = "latest"
-lima = "latest"
-gitleaks = "latest"
-lefthook = "latest"
-mkcert = "latest"
-prettier = "latest"
-shellcheck = "latest"
-task = "latest"
-"github:brettinternet/hum" = "latest"
+betterleaks = "1.10.1"
+cloudflared = "2026.10.0"
+colima = "0.10.3"
+docker-cli = "29.10.1"
+hum = "0.21.0"
+lefthook = "2.3.1"
+lima = "2.3.0"
+mkcert = "1.4.4"
+prettier = "3.10.2"
+shellcheck = "0.12.0"
+task = "3.55.0"
 
 [tools.docker-compose]
-version = "latest"
+version = "5.8.1"
 postinstall = '''
 mkdir -p ~/.docker/cli-plugins ~/.local/bin
 compose_plugin="$(which docker-cli-plugin-docker-compose)"

@@ -16,7 +16,7 @@ Machine-specific routes, domains, certificates, socket paths, ports, and bind se
 
 - [mise](https://mise.jdx.dev/)
 
-`mise.toml` installs Task, Hum, cloudflared, Lefthook, Gitleaks, Prettier, Lima, Colima, the Docker CLI, the Docker Compose plugin, mkcert, and ShellCheck. This is the supported setup, but existing Docker Desktop and native Docker daemons also work.
+`mise.toml` installs Task, Hum, cloudflared, Lefthook, Betterleaks, Prettier, Lima, Colima, the Docker CLI, the Docker Compose plugin, mkcert, and ShellCheck. This is the supported setup, but existing Docker Desktop and native Docker daemons also work.
 
 Default images:
 

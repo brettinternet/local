@@ -46,8 +46,8 @@ tasks:
         LOCAL_BROKER_TEST_NETWORK=local-broker-validation
         LOCAL_BROKER_TEST_ID=local-broker-validation
         docker compose --file tests/fixtures/compose.yaml config --quiet
-      - bash -n scripts/generate-cert.sh scripts/share.sh scripts/smoke.sh
-      - shellcheck scripts/generate-cert.sh scripts/share.sh scripts/smoke.sh
+      - bash -n scripts/generate-cert.sh scripts/share.sh scripts/smoke.sh scripts/prettier-check-staged.sh
+      - mise exec shellcheck -- shellcheck scripts/generate-cert.sh scripts/share.sh scripts/smoke.sh scripts/prettier-check-staged.sh scripts/check-commit-message
 
   broker:serve:
     desc: Run the broker in the foreground for Hum
@@ -109,10 +109,19 @@ tasks:
     aliases: [check-staged]
     cmd: mise exec lefthook -- lefthook run pre-commit
 
+  security:
+    desc: Scan repository history for leaked secrets
+    cmd: mise exec betterleaks -- betterleaks git --redact --verbose --no-banner
+
   check:
     desc: Run all project checks
     cmds:
       - task: validate
       - mise exec prettier -- prettier --check .
-      - mise exec gitleaks -- gitleaks git --redact --verbose --no-banner
+      - task: security
       - task: smoke
+
+  ci:
+    desc: Full local and CI gate
+    cmd:
+      task: check
