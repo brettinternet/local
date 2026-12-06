@@ -2,10 +2,13 @@
 version: 1
 processes:
   broker:
-    argv: [task, "broker:serve"]
+    argv: [mise, exec, --, task, "broker:serve"]
     ready:
       exec:
         [
+          mise,
+          exec,
+          --,
           docker,
           compose,
           exec,
@@ -14,8 +17,8 @@ processes:
           traefik,
           healthcheck,
           --ping,
-          "--entrypoints.health.address=:8082",
+          "--entrypoints.health.address=127.0.0.1:8082",
           "--ping.entrypoint=health",
         ]
-      interval: 1s
+      interval: 2s
       timeout: 2m

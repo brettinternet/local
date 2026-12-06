@@ -4,7 +4,7 @@ services:
     networks: [broker]
     labels:
       - traefik.enable=true
-      - local.broker.enable=true
+      - ${LOCAL_BROKER_TEST_LABEL:-local.broker.enable}=true
       - traefik.docker.network=${LOCAL_BROKER_TEST_NETWORK:?}
       - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-direct.rule=Host(`direct-smoke.localhost`)
       - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-direct.entrypoints=websecure
@@ -12,8 +12,20 @@ services:
       - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-direct.service=${LOCAL_BROKER_TEST_ID:?}-direct
       - traefik.http.services.${LOCAL_BROKER_TEST_ID:?}-direct.loadbalancer.server.port=80
 
+  unlisted-backend:
+    image: traefik/whoami:v1.11.0
+    networks: [broker]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${LOCAL_BROKER_TEST_NETWORK:?}
+      - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-unlisted.rule=Host(`unlisted-smoke.localhost`)
+      - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-unlisted.entrypoints=websecure
+      - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-unlisted.tls=true
+      - traefik.http.routers.${LOCAL_BROKER_TEST_ID:?}-unlisted.service=${LOCAL_BROKER_TEST_ID:?}-unlisted
+      - traefik.http.services.${LOCAL_BROKER_TEST_ID:?}-unlisted.loadbalancer.server.port=80
+
   edge:
-    image: traefik:v3.7
+    image: ${LOCAL_BROKER_TRAEFIK_IMAGE:-traefik:v3.7.20}
     command:
       - --log.level=ERROR
       - --entrypoints.websecure.address=:443
@@ -23,7 +35,7 @@ services:
     networks: [default, broker]
     labels:
       - traefik.enable=true
-      - local.broker.enable=true
+      - ${LOCAL_BROKER_TEST_LABEL:-local.broker.enable}=true
       - traefik.docker.network=${LOCAL_BROKER_TEST_NETWORK:?}
       - traefik.tcp.routers.${LOCAL_BROKER_TEST_ID:?}-edge.rule=HostSNI(`edge-smoke.localhost`)
       - traefik.tcp.routers.${LOCAL_BROKER_TEST_ID:?}-edge.entrypoints=websecure

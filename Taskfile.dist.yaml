@@ -27,16 +27,23 @@ tasks:
         fi
 
   docker:start:
-    desc: Start the mise-managed Colima Docker runtime
+    desc: Start the mise-managed Colima Docker runtime on macOS when no daemon is active
     cmds:
-      - colima start
+      - |
+        ctx="$(docker context show 2>/dev/null || true)"
+        if [ "$(uname -s)" = "Darwin" ] && { [ -z "$ctx" ] || [ "$ctx" = "default" ] || [ "$ctx" = "colima" ]; }; then
+          mise exec colima -- colima start
+        else
+          echo "Docker daemon is not running (context: ${ctx:-unknown}). Start Docker first." >&2
+          exit 1
+        fi
     status:
       - docker info >/dev/null 2>&1
 
   certs:
     desc: Generate an ignored mkcert leaf certificate from certs/domains.txt
     cmds:
-      - ./scripts/generate-cert.sh
+      - mise exec mkcert -- ./scripts/generate-cert.sh
 
   validate:
     desc: Validate Compose and shell configuration without starting containers
@@ -45,25 +52,22 @@ tasks:
       - >-
         LOCAL_BROKER_TEST_NETWORK=local-broker-validation
         LOCAL_BROKER_TEST_ID=local-broker-validation
+        LOCAL_BROKER_TEST_LABEL=local.broker.validation
         docker compose --file tests/fixtures/compose.yaml config --quiet
       - bash -n scripts/generate-cert.sh scripts/share.sh scripts/smoke.sh scripts/prettier-check-staged.sh
       - mise exec shellcheck -- shellcheck scripts/generate-cert.sh scripts/share.sh scripts/smoke.sh scripts/prettier-check-staged.sh scripts/check-commit-message
 
   broker:serve:
     desc: Run the broker in the foreground for Hum
-    deps: [docker:start, validate]
-    cmd: |
-      bash -c '
-        set -eu
-        stop_broker() {
-          trap - EXIT INT TERM
-          docker compose stop
-        }
-        trap stop_broker EXIT INT TERM
-        docker compose up --detach --wait
-        printf "%s\n" "Local broker ready."
-        docker compose logs --follow --no-color
-      '
+    cmds:
+      - |
+        if [ -f .git ]; then
+          echo "Refusing to start the shared broker from a linked Git worktree." >&2
+          exit 1
+        fi
+      - task: docker:start
+      - docker compose config --quiet
+      - exec docker compose up --no-color
 
   up:
     desc: Start and supervise the broker
@@ -93,7 +97,7 @@ tasks:
       vars: [HOST]
     env:
       LOCAL_BROKER_SHARE_HOST: "{{.HOST}}"
-    cmd: ./scripts/share.sh
+    cmd: mise exec cloudflared -- ./scripts/share.sh
 
   smoke:
     desc: Exercise direct HTTPS discovery and TLS passthrough in an isolated broker

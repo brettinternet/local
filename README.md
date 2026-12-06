@@ -16,7 +16,7 @@ Machine-specific routes, domains, certificates, socket paths, ports, and bind se
 
 - [mise](https://mise.jdx.dev/)
 
-`mise.toml` installs Task, Hum, cloudflared, Lefthook, Betterleaks, Prettier, Lima, Colima, the Docker CLI, the Docker Compose plugin, mkcert, and ShellCheck. This is the supported setup, but existing Docker Desktop and native Docker daemons also work.
+`mise.toml` installs Task, Hum, cloudflared, Lefthook, Betterleaks, Prettier, the Docker CLI, the Docker Compose plugin, mkcert, ShellCheck, and Lima/Colima on macOS. This is the supported setup, but existing Docker Desktop and native Docker daemons also work.
 
 Default images:
 
@@ -37,7 +37,7 @@ task up
 task status
 ```
 
-`task up` starts the broker under Hum for supervision. It starts Colima automatically when no Docker daemon is available.
+`task up` starts the broker under Hum for supervision. On macOS, it starts Colima automatically when no Docker daemon is available.
 
 ```sh
 hum status
@@ -179,7 +179,7 @@ Docker socket
 - Traefik never mounts the Docker socket directly.
 - Docker container metadata remains sensitive through a read-only API. Do not attach untrusted containers to the control network.
 - `exposedByDefault=false` and the `local.broker.enable=true` constraint make route publication opt-in.
-- No dashboard route is published by default.
+- The Traefik dashboard and API are disabled by default.
 - No ACME resolver, public tunnel, LAN listener, authentication, or DNS mutation is enabled by default.
 - Keep database and administration ports loopback-only. Normally, do not register them with the broker.
 
@@ -193,11 +193,12 @@ Run the isolated integration test without disturbing a broker already using port
 task check
 ```
 
-It starts a temporary broker on Docker-assigned loopback ports and verifies:
+It starts a temporary broker on Docker-assigned loopback ports with isolated configuration and label scope, and verifies:
 
-- direct HTTPS discovery
+- direct HTTPS discovery and file-provider TLS certificate loading
+- opt-in container isolation (containers missing the broker label return 404)
 - TLS passthrough through a downstream edge
-- HTTP redirection
+- HTTP redirection and target location
 - healthchecks
 - cleanup
 
@@ -210,7 +211,7 @@ docker compose logs --tail 100 socket-proxy
 docker network inspect local-broker
 ```
 
-Traefik's internal health entrypoint listens on port 8082. The container healthcheck uses it; the port is not published to the host.
+Traefik's internal health entrypoint listens on container loopback port 8082. The container healthcheck uses it; the port is not published to the host.
 
 ## License
 

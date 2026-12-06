@@ -6,11 +6,11 @@ hum = "github:brettinternet/hum"
 [tools]
 betterleaks = "1.10.1"
 cloudflared = "2026.10.0"
-colima = "0.10.3"
+colima = { version = "0.10.3", os = ["macos"] }
 docker-cli = "29.10.1"
 hum = "0.21.0"
 lefthook = "2.3.1"
-lima = "2.3.0"
+lima = { version = "2.3.0", os = ["macos"] }
 mkcert = "1.4.4"
 prettier = "3.10.2"
 shellcheck = "0.12.0"
@@ -19,10 +19,15 @@ task = "3.55.0"
 [tools.docker-compose]
 version = "5.8.1"
 postinstall = '''
+set -eu
+compose_plugin="$(command -v docker-compose || command -v docker-cli-plugin-docker-compose || true)"
+[ -n "$compose_plugin" ] || exit 0
 mkdir -p ~/.docker/cli-plugins ~/.local/bin
-compose_plugin="$(which docker-cli-plugin-docker-compose)"
-ln -sf "$compose_plugin" ~/.docker/cli-plugins/docker-compose
-ln -sf "$compose_plugin" ~/.local/bin/docker-compose
+for compose_link in ~/.docker/cli-plugins/docker-compose ~/.local/bin/docker-compose; do
+  if [ ! -e "$compose_link" ] || { [ -L "$compose_link" ] && case "$(readlink "$compose_link" 2>/dev/null || true)" in */mise/installs/docker-compose/*) true ;; *) false ;; esac; }; then
+    ln -sf "$compose_plugin" "$compose_link"
+  fi
+done
 '''
 
 [settings]
