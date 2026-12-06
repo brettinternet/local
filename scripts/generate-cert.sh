@@ -56,7 +56,7 @@ mv -f "$temp_certificate_file" "$certificate_file"
 
 reloaded=0
 shopt -s nullglob
-for config_file in "$repository_root"/config/*.yaml "$repository_root"/config/*.yml; do
+for config_file in "$repository_root"/config/*.yaml "$repository_root"/config/*.yml "$repository_root"/config/*.json "$repository_root"/config/*.toml; do
   if grep -q '/certs/local\.pem' "$config_file" 2>/dev/null; then
     touch "$config_file"
     reloaded=1
